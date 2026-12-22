@@ -196,8 +196,6 @@
     if (um === KG && n < 1 && L.length && sigure.every(x => x.gram)) return ap + fmt(n * 1000) + ' g';
     return ap + fmt(n) + ' ' + (n === 1 ? um[0] : (n >= 20 && (z === 0 || z > 19) && !kg && (g.c || g.L) ? 'de ' : '') + um[1]) + (g.c && g.c.mar && um === g.c.um && (!L.length || L.some(x => x.litri || x.fam)) ? ' de ' + g.c.mar : '');
   }
-  /* ce vine de acasă rămâne cum a scris omul: „5 l”, „o sticlă”; numerele goale se adună */
-  const cumAScris = L => { const goale = L.filter(x => num(mic(x)) && /^(?:\d+(?:[.,]\d+)?|[a-z]+)$/.test(mic(x))), rest = L.filter(x => !goale.includes(x)); return [...(goale.length ? [fmt(goale.reduce((a, x) => a + num(mic(x)), 0)) + ' buc'] : []), ...rest].join(' + '); };
   const cine = g => g.cine.map(x => x.nume).join(', ');
   /* felul scris de om stă lângă produs: „Vin alb de casă”, „Bere Heineken” */
   const nume = g => g.t + (g.extra ? ' ' + g.extra : '');
@@ -208,10 +206,11 @@
     const x = Calc.lista([Object.assign({}, p, { CantitateManuala: q, Stare: '', PretPlatit: '', Sters: '', OfertaAleasa: '' })], oferte, s, azi)[0]; return x && x.ales ? { bani: Calc.r2(x.cost + x.sgr), o: x.ales.o } : null;
   }
   function socoteste(Calc, rs, produse, oferte, s, azi, oameni) {
-    const dupa = {}; produse.forEach(p => { dupa[p.ID] = p; }); const P = (id, q) => pret(Calc, dupa, oferte, s, azi, id, q), r2 = Calc.r2, { L, note } = aduna(rs), AC = aduna(rs, 'Aduce').L;
+    const dupa = {}; produse.forEach(p => { dupa[p.ID] = p; }); const P = (id, q) => pret(Calc, dupa, oferte, s, azi, id, q), r2 = Calc.r2, { L, note } = aduna(rs);
     /* ce vine de acasă stă separat și nu se scade din ce s-a cerut */
     for (const g of L) g.rest = g.n;
-    const acasa = AC.map(a => ({ k: a.k, b: a.b, t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
+    /* un rând de om, cu tot ce a scris că aduce; „nimic” nu se trece */
+    const acasa = []; for (const x of rs) { if (!desparte(x.Aduce).some(y => !y.nota)) continue; let ce = String(x.Aduce).replace(/\s*\n\s*/g, ', ').replace(/\s+/g, ' ').replace(/\s*,(?!\d)[\s,]*/g, ', ').replace(/^[\s,]+|[\s,]+$/g, ''); ce = ce[0].toUpperCase() + ce.slice(1); const e = acasa.find(y => y.t === x.Nume); if (e) e.cine += ', ' + ce; else acasa.push({ k: x.Nume, t: x.Nume, cat: '', cine: ce }); }
     const unde = o => o ? { m: o.Magazin, link: /^https:/.test(o.Link || '') ? o.Link : '' } : null;
     const R = L.filter(g => g.rest).map(g => {
       let bani = g.scris, ok = !g.deSocotit, o = null;
