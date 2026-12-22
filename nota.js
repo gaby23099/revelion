@@ -156,7 +156,7 @@
       return { k: g.k, s: g.s, t: g.t, cat: (g.aprox ? '≈ ' : '') + cat(Object.assign({}, g, { n: g.rest })), cine: cine(g), unde: unde(o), bani: ok || g.scris ? r2(bani) : null };
     });
     const are = new Set(L.flatMap(g => g.c ? g.c.din.map(d => d[0]) : [])), gratar = L.some(g => /Mici|Cârnați|Pui|grătar/.test(g.t));
-    if (L.length) for (const [t, id, q, um, g] of UITAT) { if (are.has(id) || (id === 'apa-plata' && are.has('apa-minerala')) || (g && !gratar)) continue; const adus = ram.reduce((a, r) => a + (r.a.c && r.a.c.din.length === 1 && r.a.c.din[0][0] === id ? r.n * r.a.c.din[0][1] : 0), 0), n = Math.ceil(q * oameni - adus - 1e-6), x = P(id, n); if (n <= 0) continue; R.push({ k: '!' + id, s: 'De nu uitat', t, cat: n + ' ' + um, cine: '', unde: unde(x && x.o), bani: x ? x.bani : null }); }
+    if (L.length) for (const [t, id, q, um, g] of UITAT) { if (are.has(id) || (id === 'apa-plata' && are.has('apa-minerala')) || (g && !gratar)) continue; const adus = ram.reduce((a, r) => a + (r.a.c && r.a.c.din.length === 1 && r.a.c.din[0][0] === id ? r.n * r.a.c.din[0][1] : 0), 0), n = Math.ceil(q * oameni - adus - 1e-6), x = P(id, n); if (n <= 0) continue; R.push({ k: '!' + id, s: 'Să nu uităm', t, cat: n + ' ' + um, cine: '', unde: unde(x && x.o), bani: x ? x.bani : null }); }
     const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, acoperit: acoperit.length, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
   }
   return { desparte, aduna, socoteste, cat, cine, mic, CAT };
