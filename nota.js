@@ -76,10 +76,13 @@
   const NOTA = /^(?:(?:eu )?(?:sunt |am )?(?:alergi|intoleran|vegetarian|vegan)|(?:eu )?(?:nu |fara |n-)|sa nu |orice|nimic|oricum|ce (?:aveti|vreti|e|se )|mi-e (?:egal|totuna)|(?:mie )?(?:imi )?e (?:ok|bine|egal)|ma adaptez|ma descurc|nu stiu|multumesc|mersi|la multi ani|pup)/;
   const UMPLU = /^(?:[-–—*•.:!)( ]+|(?:eu|ca|as|vreau|vrea|vrem|doresc|dori|mi-ar placea|mi ar placea|imi place|imi plac|mi-as dori|sa fie|sa avem|sa iau|sa beau|sa bem|sa mananc|sa mancam|sa|beau|bem|mananc|mancam|(?:eu )?(?:pot|as putea|o sa|voi) (?:sa )?aduc[ea]?|aducem?|vin cu (?=\d|un |o |niste )|niste|ceva de baut|ceva de mancat|de baut|de mancat|mancare|bautura|bauturi|putin[ae]?|multa|mult|multe|cam|vreo|poate|si|te rog|va rog|pt mine|pentru mine|plus|cateva|cativa)(?=[ :,.-]|$)[ :]*)/;
 
+  const SINGUR = new RegExp('^(?:cam |vreo )?' + NUM + '\\s*(?:' + Object.keys(VOL).join('|') + '|' + FEL.map(f => f[1]).join('|') + ')?$');
   function imparte(txt) {
     const L = []; let t = String(txt || '').normalize('NFC').slice(0, 1500).replace(/½/g, '0,5').replace(/(^|\D)1\/2(?!\d)/g, '$10,5').replace(/(^|\n)\s*\d{1,2}[.)]\s+/g, '$1').replace(/(\d)\s*lei\s*\/\s*buc\w*/gi, '$1 lei').replace(/(\d)\s+[șşs]i\s+jum[ăa]tate(?![a-zăâîșț])/gi, '$1,5').replace(/jum[ăa]tate de (?=kg|kil|l\b|litru)/gi, '0,5 ');
     for (let p of t.split(/[;\n•&]+|,(?!\d)|(?<!\d),|\+|\.(?=\s|$)|\s\/\s|[!?]+|\s(?:[șşs]i|plus)\s/i)) {
       p = p.trim(); if (!p) continue; let m = mic(p);
+      /* „vin alb, 5 l”: o cantitate singură ține de lucrul dinainte */
+      if (L.length && SINGUR.test(m) && !new RegExp('(?:^|\\s)' + NUM + '(?=\\s|$)').test(mic(L[L.length - 1]))) { L[L.length - 1] += ' ' + p; continue; }
       /* „whisky cu cola” sunt două lucruri, „plăcintă cu brânză” e unul */
       const cu = m.indexOf(' cu '); if (cu > 0 && !/placint|cuburi|cafea|ceai|^cu /.test(m) && !gaseste(m, true) && gaseste(m.slice(0, cu)) && gaseste(m.slice(cu + 4))) { L.push(p.slice(0, cu), p.slice(cu + 4)); continue; }
       /* „6 beri 2 cola 10 mici”: fiecare număr începe alt lucru */
