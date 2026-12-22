@@ -3,11 +3,11 @@
   /* s = secțiunea, t = numele, re = cum îl scrie lumea (fără diacritice), um = [una, mai multe],
      din = ce cumpărăm pentru una: [produs, cât], b = câți litri/kg are una, d = cât socotim când nu scrie cât,
      alte măsuri: câte „una” înseamnă o sticlă, un pahar, o porție, o pungă, un bax */
-  const B = 'Băutură', M = 'Mâncare', A = 'Altele', DOZE = ['doză', 'doze'], STICLE = ['sticlă', 'sticle'], LITRI = ['litru', 'litri'], BUC = ['bucată', 'bucăți'], PORTII = ['porție', 'porții'], PUNGI = ['pungă', 'pungi'], KG = ['kg', 'kg'];
+  const B = 'Băutură', M = 'Mâncare', A = 'Altele', STICLE = ['sticlă', 'sticle'], BUC = ['bucată', 'bucăți'], PORTII = ['porție', 'porții'], PUNGI = ['pungă', 'pungi'], KG = ['kg', 'kg'];
   const T = (t, re, id, extra) => Object.assign({ s: B, t, re, um: STICLE, din: [[id, 0.7]], b: 0.7, d: 0.25, pahar: 0.05 / 0.7 }, extra);
   const CAT = [
-    { s: B, t: 'Bere fără alcool', re: 'ber[ei] (?:(?:la )?(?:doz[ae]|sticl[ae]) )?(?:fara alcool|nealcoolic[ae])', um: DOZE, din: [['bere-0', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
-    { s: B, t: 'Bere', re: 'ber[ei]|beric[ai]|heineken|ursus|timisoreana|ciuc|stella|tuborg|carlsberg|corona|peroni|becks?|staropramen|silva|bucegi|bergenbier', um: DOZE, din: [['bere', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
+    { s: B, t: 'Bere fără alcool', re: 'ber[ei] (?:(?:la )?(?:doz[ae]|sticl[ae]) )?(?:fara alcool|nealcoolic[ae])', um: STICLE, din: [['bere-0', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
+    { s: B, t: 'Bere', re: 'ber[ei]|beric[ai]|heineken|ursus|timisoreana|ciuc|stella|tuborg|carlsberg|corona|peroni|becks?|staropramen|silva|bucegi|bergenbier', um: STICLE, din: [['bere', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
     { s: B, t: 'Vin fiert', re: 'vin fiert', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 0.5, pahar: 0.25, bax: 6 },
     { s: B, t: 'Vin roșu', re: 'vin(?:uri)? (?:(?:sec|demisec|dulce|demidulce) )?rosu|vin(?:uri)? rosii|rosu', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
     { s: B, t: 'Vin alb', re: 'vin(?:uri)? (?:(?:sec|demisec|dulce|demidulce) )?albe?|albe?$', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
@@ -17,13 +17,15 @@
     T('Whisky', 'whisk(?:e)?y(?:-?uri)?|wisk[iy]|wiskey|whiski|viski|jack(?: daniel\'?s?)?|jameson|chivas|ballantine\'?s?|johnn?(?:y|ie) walker|bourbon', 'whisky'),
     T('Vodcă', 'vod[ck]a|vod[ck]i|absolut|finlandia|smirnoff|stalinskaya', 'vodka'),
     T('Gin', 'gin(?:uri)?|bombay|beefeater|gordon\'?s?', 'gin'),
+    ...[['Rom', 'rom(?:uri)?|bacardi|havana(?: club)?|captain morgan'], ['Tequila', 'tequil(?:a|le)|tekila'], ['Coniac', 'coniac(?:uri)?|cognac|brandy|vinars|metaxa'], ['Țuică sau palincă', 'tuic(?:a|i)|palinc(?:a|i)|horinca|jinars|rachiu'], ['Aperol', 'aperol(?: spritz)?|campari|martini|vermut']].map(([t, re]) => T(t, re, '', { din: [] })),
+    { s: B, t: 'Energizant', re: 'energizante?|red ?bull|monster|hell', um: STICLE, din: [], b: 0.25, d: 1, bax: 24 }, { s: B, t: 'Cidru', re: 'cidru|somersby|strongbow', um: STICLE, din: [], b: 0.5, d: 2, bax: 24 },
     T('Lichior', 'lichior(?:uri)?|j(?:a|ae)ger(?:meister)?|bailey\'?s', 'lichior'),
-    { s: B, t: 'Cola', re: 'coca[ -]?cola|cola|cole|pepsi|coca', um: LITRI, din: [['cola', 1]], b: 1, d: 1, pahar: 0.25, sticla: 2, doza: 0.33, bax: 12 },
-    { s: B, t: 'Suc acidulat', re: 'sprite|fanta|7 ?up|mirinda|schweppes|suc(?:uri)? (?:acidulate?|carbogazos|carbogazoase)', um: LITRI, din: [['cola', 1]], b: 1, d: 1, pahar: 0.25, sticla: 2, doza: 0.33, bax: 12 },
-    { s: B, t: 'Suc', re: 'suc(?:uri)?|nectar|fresh|limonad[ae]|ice ?tea', um: LITRI, din: [['suc', 1]], b: 1, d: 1, pahar: 0.25, sticla: 1, doza: 0.33, bax: 12 },
-    { s: B, t: 'Apă minerală', re: 'ap[ae] (?:minerala|carbogazoasa|acidulata|cu bule)|borsec|dorna|perla harghitei|minerala', um: LITRI, din: [['apa-minerala', 1]], b: 1, d: 1.5, pahar: 0.25, sticla: 2, bax: 12 },
-    { s: B, t: 'Apă tonică', re: 'ap[ae] tonica|tonic[ae]?', um: LITRI, din: [['tonica', 1]], b: 1, d: 0.5, pahar: 0.2, sticla: 1, doza: 0.33, bax: 12 },
-    { s: B, t: 'Apă plată', re: 'ap[ae](?: plata)?', um: LITRI, din: [['apa-plata', 1]], b: 1, d: 1.5, pahar: 0.25, sticla: 2, bax: 12 },
+    { s: B, t: 'Cola', re: 'coca[ -]?cola|cola|cole|pepsi|coca', um: STICLE, mar: '2 l', din: [['cola', 2]], b: 2, d: 0.5, pahar: 0.125, doza: 0.165, bax: 6 },
+    { s: B, t: 'Suc acidulat', re: 'sprite|fanta|7 ?up|mirinda|schweppes|suc(?:uri)? (?:acidulate?|carbogazos|carbogazoase)', um: STICLE, mar: '2 l', din: [['cola', 2]], b: 2, d: 0.5, pahar: 0.125, doza: 0.165, bax: 6 },
+    { s: B, t: 'Suc', re: 'suc(?:uri)?|nectar|fresh|limonad[ae]|ice ?tea', um: STICLE, mar: '1 l', din: [['suc', 1]], b: 1, d: 1, pahar: 0.25, doza: 0.33, bax: 12 },
+    { s: B, t: 'Apă minerală', re: 'ap[ae] (?:minerala|carbogazoasa|acidulata|cu bule)|borsec|dorna|perla harghitei|minerala', um: STICLE, mar: '2 l', din: [['apa-minerala', 2]], b: 2, d: 0.75, pahar: 0.125, doza: 0.165, bax: 6 },
+    { s: B, t: 'Apă tonică', re: 'ap[ae] tonica|tonic[ae]?', um: STICLE, mar: '1 l', din: [['tonica', 1]], b: 1, d: 0.5, pahar: 0.25, doza: 0.33, bax: 12 },
+    { s: B, t: 'Apă plată', re: 'ap[ae](?: plata)?', um: STICLE, mar: '2 l', din: [['apa-plata', 2]], b: 2, d: 0.75, pahar: 0.125, doza: 0.165, bax: 6 },
     { s: B, t: 'Cafea', re: 'cafe(?:a|le|luta)', um: ['ceașcă', 'cești'], din: [['cafea', 0.01]], b: 0.01, d: 2, pahar: 1 },
     { s: B, t: 'Ceai', re: 'ceai(?:uri)?', um: ['cutie', 'cutii'], din: [['ceai', 1]], b: 0, d: 0.1, pahar: 0.05 },
     { s: B, t: 'Gheață', re: 'gheata|cuburi de gheata', um: KG, din: [['gheata', 1]], b: 1, d: 0.5, punga: 2 },
@@ -117,7 +119,9 @@
     if (vol && c.b) q = vol / c.b * (n && (fel || gram || c.s === B) ? n : 1); else q = n ? n * una : fel && fel !== 'portie' ? una : c.d;
     return { t: c.t, c, n: q, aprox: !n && !vol && !fel, pret, extra: extra.slice(0, 60) };
   }
-  const desparte = txt => imparte(txt).map(unul).filter(Boolean);
+  const dupaNume = t => CAT.find(c => c.t === t);
+  /* gin tonicul se cumpără ca gin și apă tonică: 50 ml și 150 ml la pahar */
+  const desparte = txt => imparte(txt).map(unul).filter(Boolean).flatMap(x => x.t !== 'Gin tonic' ? [x] : [['Gin', 0.05 / 0.7], ['Apă tonică', 0.15]].map(([t, q]) => Object.assign({}, x, { t, c: dupaNume(t), n: x.n * q })));
 
   const cheie = t => mic(t).replace(/ de casa\b| facut[ae]?.*$/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => w.length > 4 ? w.replace(/[aeiu]+$/, '') : w).join(' ');
   /* rs = [{ Nume, Nota }]; întoarce lucrurile adunate și ce e doar de ținut minte */
@@ -134,8 +138,8 @@
   const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
   /* cât scriem în listă: sticlele, dozele și bucățile sunt întregi */
   function cat(g) {
-    const intreg = !g.c || (g.c.um !== KG && g.c.um !== LITRI), n = intreg ? Math.max(1, Math.ceil(g.n - 1e-6)) : Math.max(0.5, Math.ceil(g.n * 2 - 1e-6) / 2), um = g.c ? g.c.um : ['buc', 'buc'], z = n % 100;
-    return fmt(n) + ' ' + (n === 1 ? um[0] : (n >= 20 && (z === 0 || z > 19) && um !== KG && g.c ? 'de ' : '') + um[1]);
+    const intreg = !g.c || (g.c.um !== KG), n = intreg ? Math.max(1, Math.ceil(g.n - 1e-6)) : Math.max(0.5, Math.ceil(g.n * 2 - 1e-6) / 2), um = g.c ? g.c.um : ['buc', 'buc'], z = n % 100;
+    return fmt(n) + ' ' + (n === 1 ? um[0] : (n >= 20 && (z === 0 || z > 19) && um !== KG && g.c ? 'de ' : '') + um[1]) + (g.c && g.c.mar ? ' de ' + g.c.mar : '');
   }
   const cine = g => g.cine.map(x => x.nume + (g.s === B && x.extra.length ? ' (' + x.extra.join(', ') + ')' : '')).join(', ');
 
