@@ -2,26 +2,33 @@
 <html lang="ro">
 <head>
 <meta charset="utf-8">
-<title>Revelion 2027</title>
+<title>Ce vrei la Revelion?</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Lista de cumpărături, prețurile și calculatorul pentru Revelion.">
+<meta name="description" content="Scrie ce vrei să mănânci și să bei. Durează un minut.">
+<meta property="og:title" content="Ce vrei la Revelion?">
+<meta property="og:description" content="Scrie ce vrei să mănânci și să bei. Durează un minut.">
+<meta property="og:image" content="https://gaby23099.github.io/revelion/icon-512.png">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b3566">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Revelion">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<script>if (/cod=|db=/.test(location.hash)) location.replace('lista.html' + location.hash);</script>
 </head>
-<body>
-<header id="cap"></header>
-<main id="vedere"></main>
-<nav id="bara" aria-label="Secțiuni"></nav>
-<dialog id="foaie" aria-label="Detalii"></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="calc.js"></script><script src="store.js"></script><script src="xlsx.js"></script><script src="program.js"></script><script src="data.js"></script><script src="config.js"></script><script src="app.js"></script>
+<body class="oaspete">
+<header><div class="sus"><h1>Revelion 2027</h1></div></header>
+<main>
+<form id="f" novalidate>
+<label class="camp mareq">Numele tău<input name="Nume" autocomplete="name" maxlength="60"></label>
+<label class="camp mareq">Ce vrei să mănânci și să bei?<textarea name="Nota" rows="6" maxlength="1500" placeholder="De exemplu: 6 beri, 2 sticle de vin alb, 10 mici, chipsuri"></textarea></label>
+<label class="camp mareq">Ce poți aduce de acasă?<textarea name="Aduce" rows="3" maxlength="1500" placeholder="De exemplu: 20 de sarmale, o sticlă de vin. Poți lăsa gol."></textarea></label>
+<button class="btn plin lat" style="margin-top:16px">Trimite</button>
+<p id="stare" class="stare" role="status" aria-live="polite"></p>
+</form>
+<section id="tot" aria-live="polite"></section>
+</main>
+<script src="config.js"></script><script src="nota.js"></script><script src="nume.js"></script>
 </body>
 </html>
