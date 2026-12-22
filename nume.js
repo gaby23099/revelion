@@ -8,7 +8,7 @@
   const f = $('#f'), b = f.querySelector('button'), semn = () => JSON.stringify([r.Nume.trim(), r.Nota.trim(), r.Aduce.trim()]);
   const arata = () => { f.Nume.value = r.Nume; f.Nota.value = r.Nota; f.Aduce.value = r.Aduce; b.textContent = r.trimis ? 'Trimite modificarea' : 'Trimite'; };
   const spune = (t, rau) => { $('#stare').className = 'stare' + (t ? rau ? ' rau' : ' bun' : ''); $('#stare').innerHTML = t; };
-  async function cere(o) { const c = new AbortController(), k = setTimeout(() => c.abort(), 30000); try { const j = JSON.parse(await (await fetch(CONFIG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: c.signal })).text()); if (!j.ok) throw Object.assign(Error(j.eroare), { srv: 1 }); return j; } finally { clearTimeout(k); } }
+  async function cere(o) { const c = new AbortController(), k = setTimeout(() => c.abort(), 50000); try { const j = JSON.parse(await (await fetch(CONFIG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: c.signal })).text()); if (!j.ok) throw Object.assign(Error(j.eroare), { srv: 1 }); return j; } finally { clearTimeout(k); } }
 
   function total(t) {
     if (!t) return; const U = t.uitam || t.R.filter(x => /uit/.test(x.s)).map(x => ({ t: x.t, cat: '' })); t.R = t.R.filter(x => !/uit/.test(x.s)); let s = '', h = '<h2>Lista noastră</h2>'; const buton = CONFIG.tabel ? `<a class="btn lat" style="margin-top:14px" href="${H(CONFIG.tabel)}" target="_blank" rel="noopener">Deschide tabelul</a>` : '';

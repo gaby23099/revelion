@@ -12,10 +12,10 @@
     { s: B, t: 'Vin roșu', re: 'vin(?:uri)? (?:(?:sec|demisec|dulce|demidulce) )?rosu|vin(?:uri)? rosii|rosu', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
     { s: B, t: 'Vin alb', re: 'vin(?:uri)? (?:(?:sec|demisec|dulce|demidulce) )?albe?|albe?$', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
     { s: B, t: 'Vin', re: 'vin(?:uri)?', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
-    { s: B, t: 'Prosecco sau șampanie', re: 'prosecco|sampani[ei]|spumante?|vin spumant', um: STICLE, din: [['spumant', 0.75]], b: 0.75, d: 0.5, pahar: 0.2, bax: 6 },
+    { s: B, t: 'Prosecco sau șampanie', re: 'pross?ecc?o|sampani[ei]|spumante?|vin spumant', um: STICLE, din: [['spumant', 0.75]], b: 0.75, d: 0.5, pahar: 0.2, bax: 6 },
     { s: B, t: 'Gin tonic', re: 'gin(?:uri)? ?(?:cu |and |n )?(?:apa )?tonic[ae]?', um: ['pahar', 'pahare'], din: [['gin', 0.05], ['tonica', 0.15]], b: 0.2, d: 3, pahar: 1, sticla: 14 },
     T('Whisky', 'whisk(?:e)?y(?:-?uri)?|wisk[iy]|wiskey|whiski|viski|jack(?: daniel\'?s?)?|jameson|chivas|ballantine\'?s?|johnn?(?:y|ie) walker|bourbon', 'whisky'),
-    T('Vodcă', 'vod[ck]a|vod[ck]i|absolut|finlandia|smirnoff|stalinskaya', 'vodka'),
+    T('Vodcă', 'vo[dt][ck]a|vo[dt][ck]i|absolut|finlandia|smirnoff|stalinskaya', 'vodka'),
     T('Gin', 'gin(?:uri)?|bombay|beefeater|gordon\'?s?', 'gin'),
     ...[['Rom', 'rom(?:uri)?|bacardi|havana(?: club)?|captain morgan'], ['Tequila', 'tequil(?:a|le)|tekila'], ['Coniac', 'coniac(?:uri)?|cognac|brandy|vinars|metaxa'], ['Țuică sau palincă', 'tuic(?:a|i)|palinc(?:a|i)|horinca|jinars|rachiu'], ['Aperol', 'aperol(?: spritz)?|campari|martini|vermut']].map(([t, re]) => T(t, re, '', { din: [] })),
     { s: B, t: 'Energizant', re: 'energizante?|red ?bull|monster|hell', um: STICLE, din: [], b: 0.25, d: 1, bax: 24 }, { s: B, t: 'Cidru', re: 'cidru|somersby|strongbow', um: STICLE, din: [], b: 0.5, d: 2, bax: 24 },
@@ -47,7 +47,7 @@
     { s: M, t: 'Murături', re: 'muraturi|murati|castraveti murati|gogosari', um: PORTII, din: [['murati', 0.1]], b: 0.1, d: 1 },
     { s: M, t: 'Măsline', re: 'masline', um: PORTII, din: [['masline', 0.05]], b: 0.05, d: 1 },
     { s: M, t: 'Ciuperci', re: 'ciuperc(?:i|ute)', um: PORTII, din: [['ciuperci', 0.2]], b: 0.2, d: 1 },
-    { s: M, t: 'Pâine', re: 'paine|painici', um: BUC, din: [['paine', 0.5]], b: 0.5, d: 0.5, portie: 0.3 },
+    { s: M, t: 'Pâine', re: 'pain(?:e|i|ici)|bagheta|baghete|chifl(?:a|e)', um: BUC, din: [['paine', 0.5]], b: 0.5, d: 0.5, portie: 0.3 },
     { s: M, t: 'Ouă', re: 'oua(?: umplute)?|ou', um: ['ou', 'ouă'], din: [['oua', 1]], b: 0, d: 2, portie: 2 },
     { s: M, t: 'Chipsuri', re: 'chips(?:uri)?|lays|pringles|snacks?(?:-?uri)?|rontaieli|ceva de rontait', um: PUNGI, din: [['chipsuri', 0.125]], b: 0.125, d: 1, portie: 0.5 },
     { s: M, t: 'Alune', re: 'alune|arahide|alunite', um: PUNGI, din: [['arahide', 0.15]], b: 0.15, d: 0.5, portie: 0.3 },
@@ -64,6 +64,7 @@
     { s: M, t: 'Ananas', re: 'ananas(?:i)?', um: BUC, din: [['ananas', 1]], b: 0, d: 0.25, portie: 0.25 },
     ...[['Smântână', 'smantana', 'smantana'], ['Muștar', 'mustar', 'mustar'], ['Ketchup', 'ketchup|chechiup', 'ketchup'], ['Maioneză', 'maioneza', 'maioneza'], ['Hrean', 'hrean', 'hrean']].map(([t, re, id]) => ({ s: M, t, re, um: ['borcan', 'borcane'], din: [[id, 0.3]], b: 0.3, d: 0.2, sticla: 1, portie: 0.15 })),
 
+    ...[['Pizza', 'pizz(?:a|e)', BUC], ['Tiramisu', 'tiramisu', PORTII], ['Înghețată', 'inghetat(?:a|e)', PORTII], ['Clătite', 'clatit(?:e|a)', BUC, 2], ['Slănină', 'slanin(?:a|uta)', PORTII], ['Ceapă', 'ceap(?:a|e)', BUC], ['Usturoi', 'usturoi', BUC], ['Zacuscă', 'zacusc(?:a|e)', ['borcan', 'borcane']], ['Șnițele', 'snitel(?:e|ul|uri)?', BUC, 2], ['Coaste', 'coast(?:e|a)', PORTII], ['Pește', 'pest(?:e|i)|somon|pastrav|crap', PORTII], ['Paste', 'paste|macaroane|spaghete', PORTII], ['Salată', 'salat(?:a|e)', PORTII], ['Legume la grătar', 'legume', PORTII], ['Mămăligă', 'mamalig(?:a|uta)', PORTII], ['Popcorn', 'pop corn', PUNGI]].map(([t, re, um, d]) => ({ s: M, t, re, um, din: [], b: um === PORTII ? 0.2 : 0, d: d || 1 })),
     { s: A, t: 'Artificii', re: 'artificii|stelute', um: BUC, din: [['artificii', 1]], b: 0, d: 2 }, { s: A, t: 'Confetti', re: 'confetti', um: BUC, din: [['confetti', 1]], b: 0, d: 1 }, { s: A, t: 'Baloane', re: 'baloane', um: BUC, din: [['baloane', 1]], b: 0, d: 10 },
     { s: A, t: 'Farfurii', re: 'farfurii', um: BUC, din: [['farfurii', 1]], b: 0, d: 3 }, { s: A, t: 'Pahare', re: 'pahare', um: BUC, din: [['pahare', 1]], b: 0, d: 3 }, { s: A, t: 'Șervețele', re: 'servetele', um: BUC, din: [['servetele', 1]], b: 0, d: 10 }, { s: A, t: 'Cărbuni', re: 'carbun(?:i|e)', um: KG, din: [['carbune', 1]], b: 1, d: 3 }, { s: A, t: 'Cărți de joc', re: 'carti(?: de joc)?', um: BUC, din: [['joc', 1]], b: 0, d: 1 }
   ].map(c => Object.assign(c, { r: new RegExp('(?:^|[^a-z0-9])(' + c.re + ')(?![a-z0-9])') }));
@@ -80,7 +81,7 @@
 
   const SINGUR = new RegExp('^(?:cam |vreo )?' + NUM + '\\s*(?:' + Object.keys(VOL).join('|') + '|' + FEL.map(f => f[1]).join('|') + ')?$');
   function imparte(txt) {
-    const L = []; let t = String(txt || '').normalize('NFC').slice(0, 1500).replace(/½/g, '0,5').replace(/(^|\D)1\/2(?!\d)/g, '$10,5').replace(/(^|\n)\s*\d{1,2}[.)]\s+/g, '$1').replace(/(\d)\s*lei\s*\/\s*buc\w*/gi, '$1 lei').replace(/(\d)\s+[șşs]i\s+jum[ăa]tate(?![a-zăâîșț])/gi, '$1,5').replace(/jum[ăa]tate de (?=kg|kil|l\b|litru)/gi, '0,5 ');
+    const L = []; let t = String(txt || '').normalize('NFC').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, ' ').slice(0, 1500).replace(/½/g, '0,5').replace(/(^|\D)1\/2(?!\d)/g, '$10,5').replace(/(^|\n)\s*\d{1,2}[.)]\s+/g, '$1').replace(/(\d)\s*lei\s*\/\s*buc\w*/gi, '$1 lei').replace(/(\d)\s+[șşs]i\s+jum[ăa]tate(?![a-zăâîșț])/gi, '$1,5').replace(/jum[ăa]tate de (?=kg|kil|l\b|litru)/gi, '0,5 ');
     for (let p of t.split(/[;\n•&]+|,(?!\d)|(?<!\d),|\+|\.(?=\s|$)|\s\/\s|[!?]+|\s(?:[șşs]i|plus)\s/i)) {
       p = p.trim(); if (!p) continue; let m = mic(p);
       /* „vin alb, 5 l”: o cantitate singură ține de lucrul dinainte */
@@ -115,7 +116,7 @@
     const B2 = buc.sort((a, b) => a[0] - b[0]).map(x => x[1].replace(/^(?:de|la)\s+/i, '')), scris = B2.length > 1 ? B2.join(' x ').replace(/(\d)\s*x\s*x\s*/g, '$1 x ') : B2[0] || '';
     const g = gaseste(m), c = g && (zero && g.c.t === 'Bere' ? CAT[0] : g.c), rest = i => [...p.normalize('NFC')].join('').split('').map((x, j) => m[j] === ' ' || m[j] === undefined ? ' ' : x).join('').replace(/\s+/g, ' ').replace(/^(?:\s|de\s|la\s|[-–:.*(])+|(?:\s|\sde|\sla|\scu|[-–:.*(])+$/gi, '').trim();
     if (!c) { let t = rest().slice(0, 80); if (new RegExp('^' + NUM + '$').test(mic(t))) t = ''; if (!/[a-z]{2}/.test(mic(t))) return null; if (vol) t += ' ' + String(vol).replace('.', ',') + (/\d\s*(?:l|ml|cl|litr)/.test(mic(p)) ? ' l' : ' kg'); return { t: t[0].toUpperCase() + t.slice(1), n: n || 1, aprox: false, pret, extra: '', scris }; }
-    const marca = m.slice(g.i, g.i + g.n), tip = c === CAT[0] || mic(c.t).split(/[^a-z]+/).some(w => w.length > 2 && marca.includes(w.slice(0, 3))); if (tip) sterge(g.i, g.n); let extra = rest().replace(/^cas[aăĂ]$/i, 'de casă').replace(/^(?:fara alcool|din|cu|sau)$/i, ''); if (zero) extra = extra.replace(/f[ăa]r[ăa] alcool/i, '').trim();
+    const marca = m.slice(g.i, g.i + g.n), tip = c === CAT[0] || mic(c.t).split(/[^a-z]+/).some(w => w.length > 2 && marca.includes(w.slice(0, 3))); if (tip) sterge(g.i, g.n); let extra = rest().replace(/^cas[aăĂ]$/i, 'de casă').replace(/^(?:fara alcool|din|cu|sau)$/i, ''); if (/miez|noapt|revelion|petrecer|seara|toti|toata|rece|reci|bun|orice|ceva|mare|mari|daca|poate/.test(mic(extra)) || extra.split(' ').length > 3) extra = ''; if (zero) extra = extra.replace(/f[ăa]r[ăa] alcool/i, '').trim();
     const una = fel === 'buc' || !fel ? (c.intreg && n && !/feli/.test(mic(p)) ? c.intreg : 1) : c[fel] || (fel === 'naveta' ? c.bax : 0) || 1; let q;
     if (vol && c.b) q = vol / c.b * (n && (fel || gram || c.s === B) ? n : 1); else q = n ? n * una : fel && fel !== 'portie' ? una : c.d;
     return { t: c.t, c, n: q, aprox: !n && !vol && !fel, pret, extra: extra.slice(0, 60), scris };
