@@ -1,4 +1,4 @@
-const V = 'revelion-14';
+const V = 'revelion-15';
 const F = ['./', 'index.html', 'style.css', 'calc.js', 'store.js', 'xlsx.js', 'program.js', 'data.js', 'config.js', 'app.js', 'dorinte.html', 'lista.html', 'nota.js', 'nume.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x.startsWith('revelion-')).map(x => caches.delete(x)))).then(() => self.clients.claim())));

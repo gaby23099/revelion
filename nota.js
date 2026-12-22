@@ -144,7 +144,9 @@
   }
   /* ce vine de acasă rămâne cum a scris omul: „5 l”, „o sticlă”; numerele goale se adună */
   const cumAScris = L => { const goale = L.filter(x => num(mic(x)) && /^(?:\d+(?:[.,]\d+)?|[a-z]+)$/.test(mic(x))), rest = L.filter(x => !goale.includes(x)); return [...(goale.length ? [fmt(goale.reduce((a, x) => a + num(mic(x)), 0)) + ' buc'] : []), ...rest].join(' + '); };
-  const cine = g => g.cine.map(x => x.nume + (g.s === B && x.extra.length ? ' (' + x.extra.join(', ') + ')' : '')).join(', ');
+  const cine = g => g.cine.map(x => x.nume).join(', ');
+  /* felul băuturii („de casă”, „Heineken”) stă la produs, și doar dacă toți cei care l-au scris vor același fel */
+  const nume = g => { const f = g.s === B ? g.cine.map(x => x.extra.join(', ')) : []; return g.t + (f.length && f[0] && f.every(x => mic(x) === mic(f[0])) ? ' (' + f[0] + ')' : ''); };
 
   /* prețul din magazine pentru o cantitate dintr-un produs */
   function pret(Calc, dupa, oferte, s, azi, id, q) {
@@ -156,14 +158,14 @@
     /* ce vine de acasă se scade din ce cumpărăm, dar numai dacă scrie cât; „vin” ține loc și de alb, și de roșu */
     const ram = AC.map(a => ({ a, n: a.sigur })), rude = (x, y) => x !== y && x.startsWith('Vin') && y.startsWith('Vin') && !/fiert/.test(x + y) && (x === 'Vin' || y === 'Vin');
     for (const g of L) { g.rest = Math.max(0, g.n); for (const egal of [true, false]) for (const r of ram) if (r.n > 0 && g.rest > 0 && (egal ? r.a.k === g.k : rude(r.a.k, g.k))) { const m = Math.min(r.n, g.rest); r.n -= m; g.rest -= m; } if (g.rest < 1e-6) g.rest = 0; }
-    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ t: a.t, cat: cumAScris(a.brut), cine: cine(a) }));
+    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
     const unde = o => o ? { m: o.Magazin, link: /^https:/.test(o.Link || '') ? o.Link : '' } : null;
     const R = L.filter(g => g.rest).map(g => {
       let bani = g.scris, ok = !g.deSocotit, o = null;
       if (g.c && g.deSocotit > 0) { const x = g.c.din.map(([id, q]) => P(id, q * Math.min(g.deSocotit, g.rest))); ok = x.every(Boolean); if (ok) { bani += x.reduce((a, y) => a + y.bani, 0); if (x.length === 1) o = x[0].o; else o = { Magazin: [...new Set(x.map(y => y.o.Magazin))].join(', ') }; } }
-      return { k: g.k, s: g.s, t: g.t, cat: (g.aprox ? '≈ ' : '') + cat(Object.assign({}, g, { n: g.rest })), cine: cine(g), unde: unde(o), bani: ok || g.scris ? r2(bani) : null };
+      return { k: g.k, s: g.s, t: nume(g), cat: (g.aprox ? '≈ ' : '') + cat(Object.assign({}, g, { n: g.rest })), cine: cine(g), unde: unde(o), bani: ok || g.scris ? r2(bani) : null };
     });
     const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, acoperit: acoperit.length, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
   }
-  return { desparte, aduna, socoteste, cat, cine, mic, CAT };
+  return { desparte, aduna, socoteste, cat, cine, nume, mic, CAT };
 });
