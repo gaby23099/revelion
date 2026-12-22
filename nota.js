@@ -209,17 +209,16 @@
   }
   function socoteste(Calc, rs, produse, oferte, s, azi, oameni) {
     const dupa = {}; produse.forEach(p => { dupa[p.ID] = p; }); const P = (id, q) => pret(Calc, dupa, oferte, s, azi, id, q), r2 = Calc.r2, { L, note } = aduna(rs), AC = aduna(rs, 'Aduce').L;
-    /* ce vine de acasă se scade din ce cumpărăm, dar numai dacă scrie cât și e același lucru: vinul alb de casă ține loc de vin alb, nu de „vin” */
-    const ram = AC.map(a => ({ a, n: a.sigur })), la = (a, g, fix) => a.b === g.b && (fix ? a.extra === g.extra : !g.extra) && (g.c || (a.L[0].fam === g.L[0].fam));
-    for (const g of L) { g.rest = Math.max(0, g.n); for (const egal of [true, false]) for (const r of ram) if (r.n > 0 && g.rest > 0 && la(r.a, g, egal)) { const m = Math.min(r.n, g.rest); r.n -= m; g.rest -= m; } if (g.rest < 1e-6) g.rest = 0; }
-    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ k: a.k, b: a.b, t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
+    /* ce vine de acasă stă separat și nu se scade din ce s-a cerut */
+    for (const g of L) g.rest = g.n;
+    const acasa = AC.map(a => ({ k: a.k, b: a.b, t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
     const unde = o => o ? { m: o.Magazin, link: /^https:/.test(o.Link || '') ? o.Link : '' } : null;
     const R = L.filter(g => g.rest).map(g => {
       let bani = g.scris, ok = !g.deSocotit, o = null;
       if (g.c && g.deSocotit > 0) { const x = g.c.din.map(([id, q]) => P(id, q * Math.min(g.deSocotit, g.rest))); ok = x.every(Boolean); if (ok) { bani += x.reduce((a, y) => a + y.bani, 0); if (x.length === 1) o = x[0].o; else o = { Magazin: [...new Set(x.map(y => y.o.Magazin))].join(', ') }; } }
       return { k: g.k, s: g.s, t: nume(g), cat: cat(g), cine: cine(g), unde: unde(o), bani: ok || g.scris ? r2(bani) : null };
     });
-    const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, acoperit: acoperit.length, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
+    const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
   }
   return { desparte, cheia, aduna, socoteste, cat, cine, nume, mic, CAT };
 });
