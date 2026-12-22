@@ -12,19 +12,17 @@
 
   const cipuri = (camp, L) => `<div class="rand">${L.map(([t]) => `<button type="button" class="cip" data-c="${camp}" data-v="${H(t)}" aria-pressed="${r[camp].includes(t)}">${H(t)}</button>`).join('')}</div>`;
   function formular() {
-    $('#loc').innerHTML = `<h2>Ce vrei la Revelion?</h2><p>Alege din listă sau scrie tu. Pe baza răspunsurilor facem cumpărăturile.</p>
+    $('#loc').innerHTML = `<h2>Ce vrei la Revelion?</h2><p>Atinge ce îți place sau scrie tu.</p>
     ${url ? '' : '<p class="et av" style="white-space:normal;margin-top:12px">Formular de probă: răspunsul se salvează doar pe acest calculator.</p>'}
     <form novalidate><label class="camp mareq">Cum te cheamă?<input name="Nume" autocomplete="name" maxlength="60" value="${H(r.Nume)}"></label>
-    <h2>Ce vrei să bei?</h2>${cipuri('Bea', DORINTE.bea)}<label class="camp">Altceva de băut<input name="bea2" maxlength="300" placeholder="De ex.: vin de Cotnari, limonadă" value="${H(r.bea2)}"></label>
-    <h2>Ce vrei să mănânci?</h2>${cipuri('Mananca', DORINTE.mananca)}<label class="camp">Altceva de mâncat<input name="mananca2" maxlength="300" placeholder="De ex.: ruladă de șpec, tiramisu" value="${H(r.mananca2)}"></label>
-    <h2>Bei alcool?</h2><div class="seg" role="group" aria-label="Bei alcool?">${[['da', 'Da'], ['nu', 'Nu']].map(([k, t]) => `<button type="button" data-al="${k}" aria-pressed="${r.Alcool === k}">${t}</button>`).join('')}</div>
+    <h2>Ce vrei să bei?</h2>${cipuri('Bea', DORINTE.bea).replace('</div>', `<button type="button" class="cip" data-al="nu" aria-pressed="${r.Alcool === 'nu'}">Nu beau alcool</button></div>`)}<label class="camp">Altceva<input name="bea2" maxlength="300" placeholder="De ex.: limonadă" value="${H(r.bea2)}"></label>
+    <h2>Ce vrei să mănânci?</h2>${cipuri('Mananca', DORINTE.mananca)}<label class="camp">Altceva<input name="mananca2" maxlength="300" placeholder="De ex.: tiramisu" value="${H(r.mananca2)}"></label>
     <label class="camp mareq">Ce nu mănânci sau la ce ai alergie?<input name="Evita" maxlength="300" placeholder="De ex.: nu mănânc porc, alergie la nuci" value="${H(r.Evita)}"></label>
-    <label class="camp mareq">Mai vrei să ne spui ceva?<textarea name="Mesaj" maxlength="500">${H(r.Mesaj)}</textarea></label>
-    <button class="btn plin lat" style="margin-top:18px">${r.trimis ? 'Trimite modificarea' : 'Trimite'}</button><p class="mic" style="margin-top:10px">Răspunsul îl văd doar cei care fac cumpărăturile. Desparte dorințele prin virgulă.</p></form>`;
+    <button class="btn plin lat" style="margin-top:18px">${r.trimis ? 'Trimite modificarea' : 'Trimite'}</button><p class="mic" style="margin-top:10px">Răspunsul îl văd doar cei care fac cumpărăturile.</p></form>`;
   }
   function gata() {
     const l = (t, v) => v ? `<p style="margin-top:8px"><span class="mic">${t}</span><br>${H(v)}</p>` : '';
-    $('#loc').innerHTML = `<section class="card tare"><h2 style="margin:0">Mulțumim, ${H(r.Nume)}!</h2><p style="margin-top:6px">${url ? 'Am primit răspunsul tău.' : 'Răspunsul de probă e salvat pe acest calculator.'}</p></section><div class="card">${l('Bei', lista('Bea', 'bea2'))}${l('Mănânci', lista('Mananca', 'mananca2'))}${l('Eviți', r.Evita)}${l('Mesaj', r.Mesaj)}</div><button class="btn lat" data-x="modifica" style="margin-top:14px">Modifică răspunsul</button><button class="btn lat" data-x="altul" style="margin-top:8px">Scrie pentru altcineva</button>`;
+    $('#loc').innerHTML = `<section class="card tare"><h2 style="margin:0">Mulțumim, ${H(r.Nume)}!</h2><p style="margin-top:6px">${url ? 'Am primit răspunsul tău.' : 'Răspunsul de probă e salvat pe acest calculator.'}</p></section><div class="card">${l('Bei', lista('Bea', 'bea2'))}${r.Alcool ? l('Alcool', 'Nu beau') : ''}${l('Mănânci', lista('Mananca', 'mananca2'))}${l('Eviți', r.Evita)}${l('Mesaj', r.Mesaj)}</div><button class="btn lat" data-x="modifica" style="margin-top:14px">Modifică răspunsul</button><button class="btn lat" data-x="altul" style="margin-top:8px">Scrie pentru altcineva</button>`;
     scrollTo(0, 0);
   }
   const lista = (c, c2) => [...r[c], ...r[c2].split(/[,;\n]+/).map(x => x.trim()).filter(Boolean)].join(', ');
@@ -34,13 +32,13 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.c) { const a = r[d.c], i = a.indexOf(d.v); i < 0 ? a.push(d.v) : a.splice(i, 1); b.setAttribute('aria-pressed', i < 0); pastreaza(); }
-    if (d.al) { r.Alcool = r.Alcool === d.al ? '' : d.al; document.querySelectorAll('[data-al]').forEach(x => x.setAttribute('aria-pressed', x.dataset.al === r.Alcool)); pastreaza(); }
+    if (d.al) { r.Alcool = r.Alcool ? '' : 'nu'; b.setAttribute('aria-pressed', !!r.Alcool); pastreaza(); }
     if (d.x === 'modifica') formular(); if (d.x === 'altul') { salveaza = false; r = gol(); formular(); scrollTo(0, 0); }
   });
   document.addEventListener('submit', async e => {
     e.preventDefault(); if (ocupat) return; r.Nume = r.Nume.trim(); if (!r.Nume) { spune('Scrie-ți numele, ca să știm cine a cerut'); return $('[name=Nume]').focus(); }
     const o = { ID: r.ID, Nume: r.Nume, Bea: lista('Bea', 'bea2'), Mananca: lista('Mananca', 'mananca2'), Alcool: r.Alcool, Evita: r.Evita.trim(), Mesaj: r.Mesaj.trim() };
-    if (!o.Bea && !o.Mananca && !o.Evita && !o.Mesaj) return spune('Alege sau scrie măcar un lucru');
+    if (!o.Bea && !o.Alcool && !o.Mananca && !o.Evita && !o.Mesaj) return spune('Alege sau scrie măcar un lucru');
     const b = e.target.querySelector('.btn.plin'), scris = b.textContent; ocupat = true; b.disabled = true; b.textContent = 'Se trimite…'; const c = new AbortController(), k = setTimeout(() => c.abort(), 25000);
     try {
       if (url) { const j = JSON.parse(await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ce: 'dorinta', dorinta: o }), signal: c.signal })).text()); if (!j.ok) throw Object.assign(Error(j.eroare), { srv: 1 }); }

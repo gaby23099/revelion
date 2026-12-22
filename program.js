@@ -25,6 +25,14 @@ window.PROGRAM = {
 };
 /* variantele din formularul invitaților: textul și produsul din listă care îl acoperă */
 window.DORINTE = {
-  bea: [['Bere', 'bere'], ['Bere fără alcool', 'bere-0'], ['Vin alb', 'vin-alb'], ['Vin roșu', 'vin-rosu'], ['Prosecco', 'spumant'], ['Whisky', 'whisky'], ['Vodcă', 'vodka'], ['Gin tonic', 'gin'], ['Lichior', 'lichior'], ['Cola', 'cola'], ['Suc de fructe', 'suc'], ['Apă minerală', 'apa-minerala'], ['Cafea', 'cafea'], ['Ceai', 'ceai']],
-  mananca: [['Ceafă la grătar', 'ceafa'], ['Mici', 'mici'], ['Pui la grătar', 'pulpe-pui'], ['Sarmale', 'tocata'], ['Salată de boeuf', 'mazare'], ['Salată de vinete', 'vinete'], ['Salată de icre', 'icre'], ['Ciorbă de pui', 'pui-ciorba'], ['Mezeluri', 'salam'], ['Brânzeturi', 'cascaval'], ['Cartofi la cuptor', 'cartofi'], ['Ciuperci', 'ciuperci'], ['Plăcinte cu brânză', 'placinta'], ['Fructe', 'mandarine'], ['Cozonac', 'cozonac'], ['Tort', 'tort'], ['Chipsuri', 'chipsuri']]
+  bea: [['Bere', 'bere'], ['Vin alb', 'vin-alb'], ['Vin roșu', 'vin-rosu'], ['Prosecco', 'spumant'], ['Whisky', 'whisky'], ['Gin tonic', 'gin'], ['Suc', 'suc'], ['Cola', 'cola']],
+  mananca: [['Grătar', 'ceafa'], ['Mici', 'mici'], ['Sarmale', 'tocata'], ['Salată de boeuf', 'mazare'], ['Mezeluri și brânzeturi', 'salam'], ['Fructe', 'mandarine'], ['Dulciuri', 'tort'], ['Chipsuri', 'chipsuri']]
 };
+/* lista simplă: un rând pentru mai multe produse */
+window.GRUPE = [
+  ['Mâncare', 'Carne de grătar', 'ceafa pulpe-pui mici carnati'], ['Mâncare', 'Carne pentru gătit', 'tocata afumatura pui-ciorba piept-pui'], ['Mâncare', 'Mezeluri', 'salam sunca jumari icre'], ['Mâncare', 'Brânzeturi', 'cascaval telemea burduf'], ['Mâncare', 'Ouă, smântână, unt, lapte', 'oua smantana unt lapte'],
+  ['Mâncare', 'Legume', 'cartofi morcovi ceapa ceapa-rosie usturoi telina ardei rosii castraveti ciuperci verdeata vinete varza-murata'], ['Mâncare', 'Fructe', 'lamai portocale mandarine struguri banane mere ananas'], ['Mâncare', 'Pâine și plăcinte', 'paine placinta'], ['Mâncare', 'Dulciuri', 'cozonac tort fursecuri praline'], ['Mâncare', 'Gustări', 'chipsuri arahide fistic popcorn covrigei'],
+  ['Mâncare', 'Murături și sosuri', 'murati gogosari masline mustar ketchup hrean maioneza'], ['Mâncare', 'De gătit', 'ulei zahar malai orez bulion mazare bors otet'], ['Mâncare', 'Condimente', 'sare piper boia cimbru dafin condiment'],
+  ['Băutură', 'Bere', 'bere bere-0'], ['Băutură', 'Vin', 'vin-alb vin-rosu'], ['Băutură', 'Șampanie', 'spumant spumant-0'], ['Băutură', 'Tărie', 'whisky vodka gin lichior'], ['Băutură', 'Sucuri', 'cola suc tonica'], ['Băutură', 'Apă și gheață', 'apa-plata apa-minerala gheata'], ['Băutură', 'Cafea și ceai', 'cafea ceai'],
+  ['Altele', 'Farfurii, pahare, tacâmuri', 'farfurii pahare pahare-sampanie furculite cutite linguri servetele'], ['Altele', 'Bucătărie și curățenie', 'role hartie saci folie aluminiu copt tavi caserole detergent bureti scobitori umede'], ['Altele', 'Pentru grătar', 'carbune aprindere bricheta'], ['Altele', 'Decorațiuni și jocuri', 'confetti artificii baloane coifuri lumanari joc'], ['Altele', 'De nu uitat', 'tirbuson desfacator prelungitor baterii'], ['Altele', 'Medicamente', 'paracetamol digestiv antiacid rehidratare plasturi']
+].map(([s, t, p]) => ({ s, t, p: p.split(' ') }));
