@@ -23,10 +23,10 @@ window.PROGRAM = {
     ['Carrefour hiper', '07-22', '07-18', 'închis', 'variază'], ['Kaufland', '07-22/23', '07-18', 'închis', '09-18'], ['Lidl', '07-22', '07-18', 'închis', '10-18'], ['Penny', 'obișnuit', '07-18', 'închis', '10-18'], ['Auchan', 'obișnuit', '07-18', 'închis', '10-22'], ['Mega Image', 'obișnuit', 'până la 19', 'închis', '09-19']],
     sursa: 'Orar anunțat de lanțuri și publicat de a1.ro (17 dec.) și national.ro (21 dec. 2026). Unele magazine au program propriu.', link: 'https://a1.ro/news/social/programul-magazinelor-de-craciun-si-revelion-20262027-ce-orar-au-lidl-kaufland-carrefour-auchan-mega-image-si-penny-id1169518.html' }
 };
-/* variantele din formularul invitaților: textul și produsul din listă care îl acoperă */
+/* ce poate alege lumea: textul, produsul din listă, măsura, cât înseamnă una (0 = e deja socotit la persoană) */
 window.DORINTE = {
-  bea: [['Bere', 'bere'], ['Vin alb', 'vin-alb'], ['Vin roșu', 'vin-rosu'], ['Prosecco', 'spumant'], ['Whisky', 'whisky'], ['Gin tonic', 'gin'], ['Suc', 'suc'], ['Cola', 'cola']],
-  mananca: [['Grătar', 'ceafa'], ['Mici', 'mici'], ['Sarmale', 'tocata'], ['Salată de boeuf', 'mazare'], ['Mezeluri și brânzeturi', 'salam'], ['Fructe', 'mandarine'], ['Dulciuri', 'tort'], ['Chipsuri', 'chipsuri']]
+  bea: [['Bere', 'bere', 'doze', 0.5], ['Bere fără alcool', 'bere-0', 'doze', 0.5], ['Vin alb', 'vin-alb', 'sticle', 0.75], ['Vin roșu', 'vin-rosu', 'sticle', 0.75], ['Prosecco', 'spumant', 'sticle', 0.75], ['Whisky', 'whisky', 'sticle', 0.7], ['Vodcă', 'vodka', 'sticle', 0.7], ['Gin tonic', 'gin', 'pahare', 0.05], ['Suc', 'suc', 'litri', 1], ['Cola', 'cola', 'litri', 1]],
+  mananca: [['Grătar', 'ceafa', 'porții', 0.25], ['Mici', 'mici', 'bucăți', 0.06], ['Sarmale', 'tocata', 'porții', 0], ['Salată de boeuf', 'mazare', 'porții', 0], ['Mezeluri și brânzeturi', 'salam', 'porții', 0], ['Fructe', 'mandarine', 'porții', 0], ['Dulciuri', 'tort', 'porții', 0], ['Chipsuri', 'chipsuri', 'pungi', 0.125]]
 };
 /* lista simplă: un rând pentru mai multe produse */
 window.GRUPE = [

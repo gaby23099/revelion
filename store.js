@@ -1,6 +1,6 @@
 /* Datele aplicației: tabelele de bază + coada de modificări netrimise. Merge fără internet. */
 (function (root) {
-  const CH = { b: 'rev27.baza', o: 'rev27.coada', c: 'rev27.conexiune', v: 'rev27.versiune', p: 'rev27.primite' };
+  const CH = { b: 'rev27.baza', o: 'rev27.coada', c: 'rev27.conexiune', v: 'rev27.versiune' };
   const TAB = ['Produse', 'Oferte', 'Setari', 'Cheltuieli', 'Dorinte'];
   const citeste = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
   const scrie = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
@@ -14,14 +14,7 @@
     if (v && v.baza) { S.baza = Object.assign(gol(), v.baza); S.rev = v.rev; }
     if (!v || !v.baza || (S.rev == null && v.vers !== date.versiune)) { S.baza = samanta(date); S.rev = null; }
     S.con = citeste(CH.c, null) || (cfg.url ? { url: cfg.url, cod: '' } : null);
-    S.stare = S.con ? (S.con.cod ? 'asteapta' : 'cod') : 'local'; preia(); salveaza();
-    if (root.addEventListener) root.addEventListener('storage', e => { if (e.key === CH.p && e.newValue && preia()) { salveaza(); anunta(); trimite(); } });
-  }
-  /* răspunsuri scrise pe același telefon înainte de a exista tabelul comun */
-  function preia() {
-    const L = citeste(CH.p, []); if (!L.length) return false; localStorage.removeItem(CH.p); const d = new Date(), z = n => String(n).padStart(2, '0');
-    for (const o of L) { for (const c of ['Nume', 'Bea', 'Mananca', 'Alcool', 'Evita', 'Mesaj']) pune('Dorinte', o.ID, c, o[c]); pune('Dorinte', o.ID, 'Trimis', `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`); pune('Dorinte', o.ID, 'Sters', ''); }
-    return vedere = null, true;
+    S.stare = S.con ? (S.con.cod ? 'asteapta' : 'cod') : 'local'; salveaza();
   }
   const salveaza = () => { vedere = null; const a = scrie(CH.b, { baza: S.baza, rev: S.rev, vers: din.versiune }), b = scrie(CH.o, S.coada); if (!a || !b) S.eroare = 'Telefonul nu mai are loc pentru salvare.'; };
   const anunta = () => S.asc.forEach(f => f());

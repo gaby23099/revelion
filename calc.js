@@ -30,6 +30,7 @@
       q += g[k] * r.q; t.push(`${g[k]} ${nume} × ${fmtN(r.q * 1)} ${p.Unitate}`);
     }
     q *= f; if (p.Unitate === 'buc') q = Math.ceil(q - 1e-9); q = Math.round(q * 1000) / 1000;
+    if (num(p._cerut) > q) { q = num(p._cerut); return { q, text: `Cerut de ${p._cine.join(', ')} = ${fmtN(q)} ${p.Unitate}` }; }
     return { q, text: t.join(' + ') + (f !== 1 ? ` × ${fmtN(f)} (${s.nivel === 'mare' ? 'petrecere mare' : 'cumpătat'})` : '') + ` = ${fmtN(q)} ${p.Unitate}` };
   }
   const pachete = (q, marime) => q <= 0 ? 0 : Math.max(1, Math.ceil(q / marime - 1e-6));
@@ -144,17 +145,28 @@
   }
   /* dorințele invitaților: adunate pe produs, cu cine a cerut și ce produs din listă le acoperă */
   const cheie = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-  const bucati = t => String(t || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
-  function dorinte(rs, produse, variante) {
-    const vii = produse.filter(p => !on(p.Sters)), dupa = new Map(vii.map(p => [p.ID, p])), aduna = (col, v) => {
-      const G = new Map(), al = new Map(v.map(([t, id]) => [cheie(t), id]));
-      for (const r of rs) for (const t of bucati(r[col])) { const k = cheie(t); if (!k) continue; const g = G.get(k) || { k, t, cine: [] }; if (!g.cine.includes(r.Nume)) g.cine.push(r.Nume); G.set(k, g); }
-      return [...G.values()].map(g => {
-        const p = dupa.get(al.get(g.k)) || vii.find(p => cheie(String(p.Produs).split('(')[0]) === g.k) || (al.has(g.k) ? null : vii.find(p => (' ' + cheie(p.Nota) + ' ').includes(' dorinta ' + g.k + ' ')));
-        return { t: g.t, cine: g.cine, id: p ? p.ID : '' };
-      }).sort((a, b) => b.cine.length - a.cine.length || a.t.localeCompare(b.t, 'ro'));
-    };
-    return { bea: aduna('Bea', variante.bea), mananca: aduna('Mananca', variante.mananca), beau: rs.filter(r => r.Alcool === 'da').length, nuBeau: rs.filter(r => r.Alcool === 'nu').length };
+  /* dorințele adunate pe produs: cine cere și cât; varianta = [text, produs, măsura, cât înseamnă una în unitatea produsului] */
+  function cereri(rs, produse, variante) {
+    const al = new Map([...variante.bea, ...variante.mananca].map(v => [cheie(v[0]), v])), nume = new Map(produse.filter(p => !on(p.Sters) && !/^v-/.test(p.ID)).map(p => [cheie(String(p.Produs).split('(')[0]), p.ID])), G = new Map();
+    for (const r of rs) {
+      const k = cheie(r.Ce); if (!k) continue; const v = al.get(k), id = v ? v[1] : nume.get(k) || 'v-' + k.replace(/ /g, '-').slice(0, 40);
+      const g = G.get(k) || { k, t: v ? v[0] : String(r.Ce).trim(), id, um: v ? v[2] : 'buc', f: v ? v[3] : 0, n: 0, cine: [], pret: 0, nou: /^v-/.test(id) };
+      g.n += num(r.Cat) > 0 ? num(r.Cat) : 1; g.pret = Math.max(g.pret, num(r.Pret)); if (!g.cine.includes(r.Nume)) g.cine.push(r.Nume); G.set(k, g);
+    }
+    return [...G.values()].sort((a, b) => b.cine.length - a.cine.length || a.t.localeCompare(b.t, 'ro'));
   }
-  return { dorinte, cheie, num, has, on, r2, zi, fmtN, grup, reguli, necesar, pachete, valabila, pretul, evalueaza, produs, lista, totaluri, peOm, cuPersoane, plan, deconturi, magazineActive, stare, NIVEL };
+  /* lista de produse cu dorințele puse în ea: ce există crește dacă se cere mai mult, ce lipsește se adaugă */
+  function cuDorinte(produse, rs, variante) {
+    const L = cereri(rs, produse, variante), pe = {}, dupa = {}; for (const p of produse) dupa[p.ID] = p; for (const g of L) (pe[g.id] = pe[g.id] || []).push(g);
+    const P = produse.filter(p => !/^v-/.test(p.ID)).map(p => pe[p.ID] ? Object.assign({}, p, { _cerut: r2(pe[p.ID].reduce((a, g) => a + g.n * g.f, 0)), _cine: [...new Set(pe[p.ID].flatMap(g => g.cine))] }) : p);
+    for (const id in pe) if (/^v-/.test(id)) { const g = pe[id][0], o = { ID: id, Produs: g.t, Categorie: 'gustari', Unitate: 'buc', Regula: 'fix' + g.n, Cumpara: 28, Scalabil: '', PretManual: g.pret || '', MarimeManuala: 1, _cine: g.cine }; for (const k in dupa[id] || {}) if (has(dupa[id][k])) o[k] = dupa[id][k]; P.push(o); }
+    return { P, L };
+  }
+  const SECT = { alcool: 'Băutură', bauturi: 'Băutură', consumabile: 'Altele', atmosfera: 'Altele', uitate: 'Altele', farmacie: 'Altele' };
+  function grupe(lista, GR) {
+    const dupa = {}, G = GR.map(g => { const o = { id: g.p[0], s: g.s, t: g.t, L: [] }; g.p.forEach(id => { dupa[id] = o; }); return o; });
+    for (const x of lista) { if (x.nec.q <= 0 && x.stare === 'de luat') continue; const g = dupa[x.p.ID]; if (g) g.L.push(x); else G.push({ id: x.p.ID, s: /^v-/.test(x.p.ID) ? 'Cerute în plus' : SECT[x.p.Categorie] || 'Mâncare', t: x.p.Produs, L: [x], al: 1 }); }
+    return G.filter(g => g.L.length).map(g => { const de = g.L.filter(x => x.stare === 'de luat'), luate = g.L.filter(x => x.stare === 'luat'); return Object.assign(g, { de, luate, bani: r2(g.L.reduce((a, x) => a + x.bani, 0)), stare: de.length ? '' : luate.length ? 'luat' : 'acasa' }); });
+  }
+  return { cereri, cuDorinte, grupe, cheie, num, has, on, r2, zi, fmtN, grup, reguli, necesar, pachete, valabila, pretul, evalueaza, produs, lista, totaluri, peOm, cuPersoane, plan, deconturi, magazineActive, stare, NIVEL };
 });
