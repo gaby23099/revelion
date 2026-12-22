@@ -11,13 +11,14 @@
   async function cere(o) { const c = new AbortController(), k = setTimeout(() => c.abort(), 30000); try { const j = JSON.parse(await (await fetch(CONFIG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: c.signal })).text()); if (!j.ok) throw Object.assign(Error(j.eroare), { srv: 1 }); return j; } finally { clearTimeout(k); } }
 
   function total(t) {
-    if (!t) return; let s = '', h = '<h2>Lista noastră</h2>'; const buton = CONFIG.tabel ? `<a class="btn lat" style="margin-top:14px" href="${H(CONFIG.tabel)}" target="_blank" rel="noopener">Deschide tabelul</a>` : '';
-    if (!t.R.length && !(t.acasa || []).length) { $('#tot').innerHTML = h + '<p>Nu a scris nimeni încă. Fii primul.</p>' + buton; return; }
+    if (!t) return; const U = t.uitam || t.R.filter(x => /uit/.test(x.s)).map(x => ({ t: x.t, cat: '' })); t.R = t.R.filter(x => !/uit/.test(x.s)); let s = '', h = '<h2>Lista noastră</h2>'; const buton = CONFIG.tabel ? `<a class="btn lat" style="margin-top:14px" href="${H(CONFIG.tabel)}" target="_blank" rel="noopener">Deschide tabelul</a>` : '';
+    const nu = U.length ? `<h3 class="sect">Să nu uităm</h3><ul class="adun">${U.map(x => `<li><span><b>${H(x.t)}</b>${x.luat ? '<small>luat</small>' : ''}</span><span class="cat">${H(x.cat)}</span></li>`).join('')}</ul>` : '';
+    if (!t.R.length && !(t.acasa || []).length) { $('#tot').innerHTML = h + '<p>Nu a scris nimeni încă. Fii primul.</p>' + nu + buton; return; }
     h += `<p>${t.scris === 1 ? 'A scris o persoană' : 'Au scris ' + t.scris + (t.scris % 100 >= 20 || t.scris % 100 === 0 ? ' de' : '') + ' persoane'}. Se adună singură din ce scrie fiecare.</p>`;
-    for (const x of t.R) { if (x.s === 'De nu uitat') x.s = 'Să nu uităm'; if (x.s !== s) { h += (s ? '</ul>' : '') + `<h3 class="sect">${H(x.s)}</h3><ul class="adun">`; s = x.s; } h += `<li><span><b>${H(x.t)}</b>${x.cine ? `<small>${H(x.cine)}</small>` : ''}</span><span class="cat">${H(x.cat)}</span></li>`; }
+    for (const x of t.R) { if (x.s !== s) { h += (s ? '</ul>' : '') + `<h3 class="sect">${H(x.s)}</h3><ul class="adun">`; s = x.s; } h += `<li><span><b>${H(x.t)}</b>${x.cine ? `<small>${H(x.cine)}</small>` : ''}</span><span class="cat">${H(x.cat)}</span></li>`; }
     h += (s ? '</ul>' : '') + (t.R.some(x => x.cat[0] === '≈') ? '<p class="mic" style="margin-top:12px">≈ înseamnă că cineva nu a scris cât vrea și am socotit o porție obișnuită.</p>' : '');
     if ((t.acasa || []).length) h += `<h3 class="sect">Vine de acasă</h3><ul class="adun">${t.acasa.map(x => `<li><span><b>${H(x.t)}</b><small>${H(x.cine)}</small></span><span class="cat">${H(x.cat)}</span></li>`).join('')}</ul>`;
-    $('#tot').innerHTML = h + buton;
+    $('#tot').innerHTML = h + nu + buton;
   }
   async function incarca() { if (ocupat || document.hidden) return; try { const j = await cere({ ce: 'total' }); tine('rev27.total', j.total); total(j.total); } catch (e) { if (!$('#tot').innerHTML) $('#tot').innerHTML = '<p class="mic">Lista se vede când ai internet.</p>'; } }
 

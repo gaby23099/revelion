@@ -144,8 +144,6 @@
     const p = dupa[id]; if (!p || q <= 0) return null; if (p.Unitate === 'buc') q = Math.ceil(q - 1e-6);
     const x = Calc.lista([Object.assign({}, p, { CantitateManuala: q, Stare: '', PretPlatit: '', Sters: '', OfertaAleasa: '' })], oferte, s, azi)[0]; return x && x.ales ? { bani: Calc.r2(x.cost + x.sgr), o: x.ales.o } : null;
   }
-  /* ce nu scrie nimeni, dar lipsește la masă; doar ce nu a cerut deja cineva */
-  const UITAT = [['Pâine', 'paine', 0.25, 'kg'], ['Apă', 'apa-plata', 1, 'l'], ['Gheață', 'gheata', 0.3, 'kg'], ['Farfurii', 'farfurii', 2, 'buc'], ['Pahare', 'pahare', 3, 'buc'], ['Furculițe', 'furculite', 2, 'buc'], ['Șervețele', 'servetele', 6, 'buc'], ['Saci de gunoi', 'saci', 0.5, 'buc'], ['Cărbuni pentru grătar', 'carbune', 0.25, 'kg', 1], ['Muștar', 'mustar', 0.02, 'kg', 1]];
   function socoteste(Calc, rs, produse, oferte, s, azi, oameni) {
     const dupa = {}; produse.forEach(p => { dupa[p.ID] = p; }); const P = (id, q) => pret(Calc, dupa, oferte, s, azi, id, q), r2 = Calc.r2, { L, note } = aduna(rs), AC = aduna(rs, 'Aduce').L;
     /* ce vine de acasă se scade din ce cumpărăm, dar numai dacă scrie cât; „vin” ține loc și de alb, și de roșu */
@@ -158,8 +156,6 @@
       if (g.c && g.deSocotit > 0) { const x = g.c.din.map(([id, q]) => P(id, q * Math.min(g.deSocotit, g.rest))); ok = x.every(Boolean); if (ok) { bani += x.reduce((a, y) => a + y.bani, 0); if (x.length === 1) o = x[0].o; else o = { Magazin: [...new Set(x.map(y => y.o.Magazin))].join(', ') }; } }
       return { k: g.k, s: g.s, t: g.t, cat: (g.aprox ? '≈ ' : '') + cat(Object.assign({}, g, { n: g.rest })), cine: cine(g), unde: unde(o), bani: ok || g.scris ? r2(bani) : null };
     });
-    const are = new Set(L.flatMap(g => g.c ? g.c.din.map(d => d[0]) : [])), gratar = L.some(g => /Mici|Cârnați|Pui|grătar/.test(g.t));
-    if (L.length) for (const [t, id, q, um, g] of UITAT) { if (are.has(id) || (id === 'apa-plata' && are.has('apa-minerala')) || (g && !gratar)) continue; const adus = ram.reduce((a, r) => a + (r.a.c && r.a.c.din.length === 1 && r.a.c.din[0][0] === id ? r.n * r.a.c.din[0][1] : 0), 0), n = Math.ceil(q * oameni - adus - 1e-6), x = P(id, n); if (n <= 0) continue; R.push({ k: '!' + id, s: 'Să nu uităm', t, cat: n + ' ' + um, cine: '', unde: unde(x && x.o), bani: x ? x.bani : null }); }
     const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, acoperit: acoperit.length, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
   }
   return { desparte, aduna, socoteste, cat, cine, mic, CAT };
