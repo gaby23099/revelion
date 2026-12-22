@@ -96,7 +96,7 @@
   }
   /* produsul din text; ce vine după „de” sau „cu” nu e produsul („înghețată de ciocolată”) */
   function gaseste(m, compus) {
-    for (const c of CAT) { const x = c.r.exec(m); if (!x) continue; const i = x.index + x[0].length - x[1].length; if (compus) { if (/ cu /.test(x[1])) return { c, i, n: x[1].length }; continue; } if (/(?:^|\s)(?:cu|din|la|pe|in|fara|sau|langa)\s/.test(m.slice(0, i)) || /[a-z]{3,}\s+de\s+$/.test(m.slice(0, i).replace(new RegExp('\\b(?:' + FEL.map(f => f[1]).join('|') + '|litri?u?|kile|grame|ceva)(?=\\s+de\\s+$)'), ''))) continue; return { c, i, n: x[1].length }; }
+    for (const c of CAT) { const x = c.r.exec(m); if (!x) continue; const i = x.index + x[0].length - x[1].length; if (compus) { if (/ cu /.test(x[1])) return { c, i, n: x[1].length }; continue; } if (/(?:^|\s)(?:cu|din|la|pe|in|fara|sau|langa|pentru|pt)\s/.test(m.slice(0, i)) || /[a-z]{3,}\s+de\s+$/.test(m.slice(0, i).replace(new RegExp('\\b(?:' + FEL.map(f => f[1]).join('|') + '|litri?u?|kile|grame|ceva)(?=\\s+de\\s+$)'), ''))) continue; return { c, i, n: x[1].length }; }
     return null;
   }
 
@@ -125,7 +125,9 @@
   /* gin tonicul se cumpără ca gin și apă tonică: 50 ml și 150 ml la pahar */
   const desparte = txt => imparte(txt).map(unul).filter(Boolean).flatMap(x => x.t !== 'Gin tonic' ? [x] : [['Gin', 0.05 / 0.7], ['Apă tonică', 0.15]].map(([t, q]) => Object.assign({}, x, { t, c: dupaNume(t), n: x.n * q })));
 
-  const cheie = t => mic(t).replace(/ de casa\b| facut[ae]?.*$/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => w.length > 4 ? w.replace(/[aeiu]+$/, '') : w).join(' ');
+  const cheie = t => mic(t).replace(/ de casa\b| facut[ae]?.*$/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').map(w => w.length > 3 ? w.replace(/[aeiu]+$/, '') : w).join(' ');
+  /* cheia unui lucru scris de mână, ca să-l pot lega de ce cer oamenii */
+  const cheia = t => { const x = desparte(t)[0]; return !x || x.nota ? '' : x.c ? x.t : '?' + cheie(x.t); };
   /* rs = [{ Nume, Nota }]; întoarce lucrurile adunate și ce e doar de ținut minte */
   function aduna(rs, camp) {
     const G = new Map(), note = [], ord = [B, M, A, 'Alte dorințe'];
@@ -159,7 +161,7 @@
     /* ce vine de acasă se scade din ce cumpărăm, dar numai dacă scrie cât; „vin” ține loc și de alb, și de roșu */
     const ram = AC.map(a => ({ a, n: a.sigur })), rude = (x, y) => x !== y && x.startsWith('Vin') && y.startsWith('Vin') && !/fiert/.test(x + y) && (x === 'Vin' || y === 'Vin');
     for (const g of L) { g.rest = Math.max(0, g.n); for (const egal of [true, false]) for (const r of ram) if (r.n > 0 && g.rest > 0 && (egal ? r.a.k === g.k : rude(r.a.k, g.k))) { const m = Math.min(r.n, g.rest); r.n -= m; g.rest -= m; } if (g.rest < 1e-6) g.rest = 0; }
-    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
+    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ k: a.k, t: nume(a), cat: cumAScris(a.brut), cine: cine(a) }));
     const unde = o => o ? { m: o.Magazin, link: /^https:/.test(o.Link || '') ? o.Link : '' } : null;
     const R = L.filter(g => g.rest).map(g => {
       let bani = g.scris, ok = !g.deSocotit, o = null;
@@ -168,5 +170,5 @@
     });
     const oam = [...new Set(rs.map(r => r.Nume))]; return { R, acasa, acoperit: acoperit.length, note, tot: r2(R.reduce((a, x) => a + (x.bani || 0), 0)), fara: R.filter(x => x.bani == null).length, scris: oam.length, oameni };
   }
-  return { desparte, aduna, socoteste, cat, cine, nume, mic, CAT };
+  return { desparte, cheia, aduna, socoteste, cat, cine, nume, mic, CAT };
 });
