@@ -106,18 +106,19 @@
     let pret = 0; if ((k = new RegExp('(?:(?:la|de|cam|aprox|=|-|\\()\\s*)*(' + ZEC + ')\\s*(?:de )?(?:lei|ron)(?![a-z])\\)?').exec(m))) { pret = num(k[1]); sterge(k.index, k[0].length); }
     m = m.replace(/7 ?up(?![a-z])/g, x => 'fanta'.slice(0, x.length).padEnd(x.length)).replace(/0[.,]0 ?%?|0 ?%|\d+ ?%/g, x => ' '.repeat(x.length));
     const zero = /ber[ei]/.test(m) && /0[.,]0|0 ?%|fara alcool/.test(mic(p));
-    let vol = 0, gram = false, n = 0, fel = '';
-    if ((k = new RegExp('(?:^|[^a-z0-9.,])' + '(' + ZEC + '|un|o|doi|doua|trei|jumatate(?: de)?)' + '\\s*(' + Object.keys(VOL).sort((a, b) => b.length - a.length).join('|') + ')(?![a-z])').exec(m))) { vol = (/^jum/.test(k[1]) ? 0.5 : num(k[1])) * VOL[k[2]]; gram = !!GRAM[k[2]]; const plin = k[0].search(/\S/); sterge(k.index + plin, k[0].length - plin); }
-    const gol = m; for (const [f, re] of FEL) if ((k = new RegExp('(?:^|[^a-z0-9.,])(?:' + NUM + '\\s*(?:x\\s*)?)?(?:de\\s+)?(' + re + ')(?![a-z])').exec(m))) { fel = f; if (k[1]) n = num(k[1]); sterge(k.index, k[0].length); break; }
-    if (!n && (k = new RegExp('(?:^|[^a-z0-9.,])(?:x\\s*)?' + NUM + '(?:\\s*(?:x|\\*))?(?![a-z0-9])').exec(m))) { n = num(k[1]); sterge(k.index, k[0].length); }
+    let vol = 0, gram = false, n = 0, fel = ''; const orig = p.normalize('NFC'), buc = [], tine = (i, l) => buc.push([i, orig.slice(i, i + l).trim()]);
+    if ((k = new RegExp('(?:^|[^a-z0-9.,])' + '(' + ZEC + '|un|o|doi|doua|trei|jumatate(?: de)?)' + '\\s*(' + Object.keys(VOL).sort((a, b) => b.length - a.length).join('|') + ')(?![a-z])').exec(m))) { vol = (/^jum/.test(k[1]) ? 0.5 : num(k[1])) * VOL[k[2]]; gram = !!GRAM[k[2]]; const plin = k[0].search(/\S/); tine(k.index + plin, k[0].length - plin); sterge(k.index + plin, k[0].length - plin); }
+    const gol = m; for (const [f, re] of FEL) if ((k = new RegExp('(?:^|[^a-z0-9.,])(?:' + NUM + '\\s*(?:x\\s*)?)?(?:de\\s+)?(' + re + ')(?![a-z])').exec(m))) { fel = f; if (k[1]) n = num(k[1]); tine(k.index, k[0].length); sterge(k.index, k[0].length); break; }
+    if (!n && (k = new RegExp('(?:^|[^a-z0-9.,])(?:x\\s*)?' + NUM + '(?:\\s*(?:x|\\*))?(?![a-z0-9])').exec(m))) { n = num(k[1]); tine(k.index, k[0].length); sterge(k.index, k[0].length); }
     if (!/[a-z]{2}/.test(m.replace(/(?:^|\s)(?:de|la|cu)(?=\s|$)/g, ''))) { m = gol; fel = ''; const y = new RegExp('(?:^|\\s)' + NUM + '(?=\\s)').exec(m); if (y) { n = num(y[1]); sterge(y.index, y[0].length); } } // „20 pahare”
     umplutura(); n = Math.min(500, n); vol = Math.min(500, vol);
+    const B2 = buc.sort((a, b) => a[0] - b[0]).map(x => x[1].replace(/^(?:de|la)\s+/i, '')), scris = B2.length > 1 ? B2.join(' x ').replace(/(\d)\s*x\s*x\s*/g, '$1 x ') : B2[0] || '';
     const g = gaseste(m), c = g && (zero && g.c.t === 'Bere' ? CAT[0] : g.c), rest = i => [...p.normalize('NFC')].join('').split('').map((x, j) => m[j] === ' ' || m[j] === undefined ? ' ' : x).join('').replace(/\s+/g, ' ').replace(/^(?:\s|de\s|la\s|[-–:.*(])+|(?:\s|\sde|\sla|\scu|[-–:.*(])+$/gi, '').trim();
-    if (!c) { let t = rest().slice(0, 80); if (new RegExp('^' + NUM + '$').test(mic(t))) t = ''; if (!/[a-z]{2}/.test(mic(t))) return null; if (vol) t += ' ' + String(vol).replace('.', ',') + (/\d\s*(?:l|ml|cl|litr)/.test(mic(p)) ? ' l' : ' kg'); return { t: t[0].toUpperCase() + t.slice(1), n: n || 1, aprox: false, pret, extra: '' }; }
+    if (!c) { let t = rest().slice(0, 80); if (new RegExp('^' + NUM + '$').test(mic(t))) t = ''; if (!/[a-z]{2}/.test(mic(t))) return null; if (vol) t += ' ' + String(vol).replace('.', ',') + (/\d\s*(?:l|ml|cl|litr)/.test(mic(p)) ? ' l' : ' kg'); return { t: t[0].toUpperCase() + t.slice(1), n: n || 1, aprox: false, pret, extra: '', scris }; }
     const marca = m.slice(g.i, g.i + g.n), tip = c === CAT[0] || mic(c.t).split(/[^a-z]+/).some(w => w.length > 2 && marca.includes(w.slice(0, 3))); if (tip) sterge(g.i, g.n); let extra = rest().replace(/^cas[aăĂ]$/i, 'de casă').replace(/^(?:fara alcool|din|cu|sau)$/i, ''); if (zero) extra = extra.replace(/f[ăa]r[ăa] alcool/i, '').trim();
     const una = fel === 'buc' || !fel ? (c.intreg && n && !/feli/.test(mic(p)) ? c.intreg : 1) : c[fel] || (fel === 'naveta' ? c.bax : 0) || 1; let q;
     if (vol && c.b) q = vol / c.b * (n && (fel || gram || c.s === B) ? n : 1); else q = n ? n * una : fel && fel !== 'portie' ? una : c.d;
-    return { t: c.t, c, n: q, aprox: !n && !vol && !fel, pret, extra: extra.slice(0, 60) };
+    return { t: c.t, c, n: q, aprox: !n && !vol && !fel, pret, extra: extra.slice(0, 60), scris };
   }
   const dupaNume = t => CAT.find(c => c.t === t);
   /* gin tonicul se cumpără ca gin și apă tonică: 50 ml și 150 ml la pahar */
@@ -129,8 +130,8 @@
     const G = new Map(), note = [], ord = [B, M, A, 'Alte dorințe'];
     for (const r of rs) for (const x of desparte(r[camp || 'Nota'])) {
       if (x.nota) { note.push({ nume: r.Nume, text: x.nota }); continue; }
-      const k = x.c ? x.t : '?' + cheie(x.t), g = G.get(k) || { k, t: x.t, s: x.c ? x.c.s : ord[3], c: x.c || null, n: 0, sigur: 0, deSocotit: 0, scris: 0, aprox: false, cine: [] };
-      g.n += x.n; if (!x.aprox) g.sigur += x.n; if (x.pret) g.scris += x.pret; else g.deSocotit += x.n; g.aprox = g.aprox || x.aprox;
+      const k = x.c ? x.t : '?' + cheie(x.t), g = G.get(k) || { k, t: x.t, s: x.c ? x.c.s : ord[3], c: x.c || null, n: 0, sigur: 0, deSocotit: 0, scris: 0, aprox: false, cine: [], brut: [] };
+      g.n += x.n; if (!x.aprox) g.sigur += x.n; if (x.scris) g.brut.push(x.scris); if (x.pret) g.scris += x.pret; else g.deSocotit += x.n; g.aprox = g.aprox || x.aprox;
       const o = g.cine.find(y => y.nume === r.Nume); if (!o) g.cine.push({ nume: r.Nume, extra: x.extra ? [x.extra] : [] }); else if (x.extra && !o.extra.includes(x.extra)) o.extra.push(x.extra); G.set(k, g);
     }
     const poz = g => g.c ? CAT.indexOf(g.c) : 999; return { L: [...G.values()].sort((a, b) => ord.indexOf(a.s) - ord.indexOf(b.s) || poz(a) - poz(b) || a.t.localeCompare(b.t)), note };
@@ -141,6 +142,8 @@
     const intreg = !g.c || (g.c.um !== KG), n = intreg ? Math.max(1, Math.ceil(g.n - 1e-6)) : Math.max(0.5, Math.ceil(g.n * 2 - 1e-6) / 2), um = g.c ? g.c.um : ['buc', 'buc'], z = n % 100;
     return fmt(n) + ' ' + (n === 1 ? um[0] : (n >= 20 && (z === 0 || z > 19) && um !== KG && g.c ? 'de ' : '') + um[1]) + (g.c && g.c.mar ? ' de ' + g.c.mar : '');
   }
+  /* ce vine de acasă rămâne cum a scris omul: „5 l”, „o sticlă”; numerele goale se adună */
+  const cumAScris = L => { const goale = L.filter(x => num(mic(x)) && /^(?:\d+(?:[.,]\d+)?|[a-z]+)$/.test(mic(x))), rest = L.filter(x => !goale.includes(x)); return [...(goale.length ? [fmt(goale.reduce((a, x) => a + num(mic(x)), 0)) + ' buc'] : []), ...rest].join(' + '); };
   const cine = g => g.cine.map(x => x.nume + (g.s === B && x.extra.length ? ' (' + x.extra.join(', ') + ')' : '')).join(', ');
 
   /* prețul din magazine pentru o cantitate dintr-un produs */
@@ -153,7 +156,7 @@
     /* ce vine de acasă se scade din ce cumpărăm, dar numai dacă scrie cât; „vin” ține loc și de alb, și de roșu */
     const ram = AC.map(a => ({ a, n: a.sigur })), rude = (x, y) => x !== y && x.startsWith('Vin') && y.startsWith('Vin') && !/fiert/.test(x + y) && (x === 'Vin' || y === 'Vin');
     for (const g of L) { g.rest = Math.max(0, g.n); for (const egal of [true, false]) for (const r of ram) if (r.n > 0 && g.rest > 0 && (egal ? r.a.k === g.k : rude(r.a.k, g.k))) { const m = Math.min(r.n, g.rest); r.n -= m; g.rest -= m; } if (g.rest < 1e-6) g.rest = 0; }
-    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ t: a.t, cat: a.sigur ? cat(a) : '', cine: cine(a) }));
+    const acoperit = L.filter(g => !g.rest), acasa = AC.map(a => ({ t: a.t, cat: cumAScris(a.brut), cine: cine(a) }));
     const unde = o => o ? { m: o.Magazin, link: /^https:/.test(o.Link || '') ? o.Link : '' } : null;
     const R = L.filter(g => g.rest).map(g => {
       let bani = g.scris, ok = !g.deSocotit, o = null;
