@@ -9,8 +9,8 @@
     { s: B, t: 'Bere fără alcool', re: 'ber[ei] (?:(?:la )?(?:doz[ae]|sticl[ae]) )?(?:fara alcool|nealcoolic[ae])', um: STICLE, din: [['bere-0', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
     { s: B, t: 'Bere', re: 'ber(?:ea?|i|ile)|beric[ai]|heineken|ursus|timisoreana|ciuc|stella|tuborg|carlsberg|corona|peroni|becks?|staropramen|silva|bucegi|bergenbier', um: STICLE, din: [['bere', 0.5]], b: 0.5, d: 4, pahar: 0.8, bax: 24, naveta: 20 },
     { s: B, t: 'Vin fiert', re: 'vin fiert', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 0.5, pahar: 0.25, bax: 6 },
-    { s: B, t: 'Vin roșu', re: 'vin(?:uri|ul)? (?:(?:sec|demisec|dulce|demidulce) )?rosu|vin(?:uri|ul)? rosii|rosu', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
-    { s: B, t: 'Vin alb', re: 'vin(?:uri|ul)? (?:(?:sec|demisec|dulce|demidulce) )?albe?|albe?$', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
+    { s: B, t: 'Vin roșu', re: 'vin(?:uri|ul)? (?:(?:sec|demisec|dulce|demidulce) )?rosu|vin(?:uri|ul)? rosii|(?<=^\\s*)rosu(?=\\s*$)', um: STICLE, din: [['vin-rosu', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
+    { s: B, t: 'Vin alb', re: 'vin(?:uri|ul)? (?:(?:sec|demisec|dulce|demidulce) )?albe?|(?<=^\\s*)albe?(?=\\s*$)', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
     { s: B, t: 'Vin', re: 'vin(?:uri|ul)?', um: STICLE, din: [['vin-alb', 0.75]], b: 0.75, d: 1, pahar: 0.2, bax: 6 },
     { s: B, t: 'Prosecco', re: 'vin spumant|pross?ecc?o|sampani[ei]|spumante?', um: STICLE, din: [['spumant', 0.75]], b: 0.75, d: 0.5, pahar: 0.2, bax: 6 },
     { s: B, t: 'Gin tonic', re: 'gin(?:uri)? ?(?:cu |and |n )?(?:apa )?tonic[ae]?', um: ['pahar', 'pahare'], din: [['gin', 0.05], ['tonica', 0.15]], b: 0.2, d: 3, pahar: 1, sticla: 14 },
@@ -49,7 +49,7 @@
     { s: M, t: 'Ciuperci', re: 'ciuperc(?:i|ute)', um: PORTII, din: [['ciuperci', 0.2]], b: 0.2, d: 1 },
     { s: M, t: 'Pâine', re: 'pain(?:e|i|ici)|bagheta|baghete|chifl(?:a|e)', um: BUC, din: [['paine', 0.5]], b: 0.5, d: 0.5, portie: 0.3 },
     { s: M, t: 'Ouă', re: 'oua(?: umplute)?|ou', um: ['ou', 'ouă'], din: [['oua', 1]], b: 0, d: 2, portie: 2 },
-    { s: M, t: 'Chipsuri', re: 'chips(?:uri)?|lays|pringles|snacks?(?:-?uri)?|rontaieli|ceva de rontait', um: PUNGI, din: [['chipsuri', 0.125]], b: 0.125, d: 1, portie: 0.5 },
+    { s: M, t: 'Chipsuri', re: 'c(?:h)?ips(?:uri)?|lays|pringles|snacks?(?:-?uri)?|rontaieli|ceva de rontait', um: PUNGI, din: [['chipsuri', 0.125]], b: 0.125, d: 1, portie: 0.5 },
     { s: M, t: 'Alune', re: 'alune|arahide|alunite', um: PUNGI, din: [['arahide', 0.15]], b: 0.15, d: 0.5, portie: 0.3 },
     { s: M, t: 'Fistic', re: 'fistic', um: PUNGI, din: [['fistic', 0.1]], b: 0.1, d: 0.5, portie: 0.5 },
     { s: M, t: 'Popcorn', re: 'popcorn|floricele', um: PUNGI, din: [['popcorn', 0.09]], b: 0.09, d: 0.5, portie: 0.5 },
@@ -101,6 +101,8 @@
   const SINGUR = new RegExp('^(?:cam |vreo )?' + NUM + '\\s*(?:' + Object.keys(VOL).join('|') + '|' + FEL.map(f => f[1]).join('|') + ')?$');
   function imparte(txt) {
     const L = []; let t = String(txt || '').normalize('NFC').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu, ' ').slice(0, 1500).replace(/½/g, '0,5').replace(/(^|[\n,;.])\s*vin\s+[șşs]i\s+(?:eu|noi)(?=[\s,;.!]|$)/gi, '$1 ').replace(/(^|[^a-zăâîșț])(?:una|o|dou[ăa]|trei)[- ](dou[ăa]|trei|patru)(?=\s)/gi, '$1$2').replace(/(^|[^\d.,])\d+\s*(?:-|–|\ssau\s)\s*(\d+)(?=\s*(?:[a-zăâîșț\n,;]|$))/gi, '$1$2').replace(/(^|[\n,;])\s*\d+\s+([a-zăâîșț]+)\s+sau\s+(\d+)(?=\s*(?:[\n,;.]|$))/gi, '$1$3 $2').replace(/(^|\D)1\/2(?!\d)/g, '$10,5').replace(/(^|\n)\s*\d{1,2}[.)]\s+/g, '$1').replace(/(\d)\s*lei\s*\/\s*buc\w*/gi, '$1 lei').replace(/(\d)\s+[șşs]i\s+jum[ăa]tate(?![a-zăâîșț])/gi, '$1,5').replace(/jum[ăa]tate de (?=kg|kil|l\b|litru)/gi, '0,5 ');
+    /* „grătar (mici, cârnați) chipsuri” și „burger/paste” sunt lucruri diferite */
+    t = t.replace(/\(([^()]*,[^()]*)\)/g, ', $1, ').replace(/\)(?=\s*[\p{L}\d])/gu, '), ').replace(/(\p{L}{3,})\/(?=(\p{L}{3,}))/gu, (x, a, b) => gaseste(mic(a)) && gaseste(mic(b)) ? a + ', ' : x);
     for (let p of t.split(/[;\n•&]+|,(?!\d)|(?<!\d),|\+|\.(?=\s|$)|\s\/\s|[!?]+|\s(?:[șşs]i|plus)\s/i)) {
       p = p.trim(); if (!p) continue; let m = mic(p);
       /* „vin alb, 5 l”: o cantitate singură ține de lucrul dinainte */
